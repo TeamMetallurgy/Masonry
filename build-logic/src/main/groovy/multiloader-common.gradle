@@ -32,12 +32,22 @@ jar {
     }
 }
 
+static String toFabricVersionRange(String range) {
+    def r = range.trim()
+    def (lower, upper) = r.substring(1, r.length() - 1).split(',', -1).collect { it.trim() }
+    def parts = []
+    if (lower) parts << ((r.startsWith('[') ? '>=' : '>') + lower)
+    if (upper) parts << ((r.endsWith(']') ? '<=' : '<') + upper)
+    return parts ? parts.join(' ') : '*'
+}
+
 processResources {
     var expandProps = [
             'version'                      : version,
             'group'                        : project.group, //Else we target the task's group.
             'minecraft_version'            : minecraft_version,
             'minecraft_version_range'      : minecraft_version_range,
+            'fabric_minecraft_version_range': toFabricVersionRange(minecraft_version_range),
             'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
             'mod_name'                     : mod_name,
